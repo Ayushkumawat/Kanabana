@@ -250,8 +250,8 @@ export default function Knowledge() {
         toast('Attach up to 3 files', 'bad');
         break;
       }
-      if (file.size > 8 * 1024 * 1024) {
-        toast(`${file.name} is over 8 MB`, 'bad');
+      if (file.size > 100 * 1024 * 1024) {
+        toast(`${file.name} is over 100 MB`, 'bad');
         continue;
       }
       next.push(file);
