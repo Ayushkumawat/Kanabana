@@ -62,7 +62,7 @@ async function storeUpload(file, folder, allowed, limit, emptyMessage, typeMessa
     throw error;
   }
   if (raw.length > limit) {
-    const error = new Error(limit > 3 * 1024 * 1024 ? 'Keep the file under 8 MB' : 'Keep each screenshot under 3 MB');
+    const error = new Error(limit > 100 * 1024 * 1024 ? 'Keep the file under 100 MB' : 'Keep each screenshot under 3 MB');
     error.status = 400;
     throw error;
   }
