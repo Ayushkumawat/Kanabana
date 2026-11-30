@@ -20,7 +20,7 @@ const TEXT_EXT = new Set(['txt', 'md', 'csv', 'json', 'log']);
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp']);
 const OFFICE_EXT = new Set(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip']);
 const ALLOWED_EXT = new Set([...TEXT_EXT, ...IMAGE_EXT, ...OFFICE_EXT]);
-const FILE_LIMIT = 8 * 1024 * 1024;
+const FILE_LIMIT = 100 * 1024 * 1024;
 const STOP = new Set('a an the and or of to for in on with from by at is are was were be this that it as if how what where when who why can do does did into about your our their them then than too very just not project kind document note file from'.split(' '));
 const MEDIA = {
   pdf: 'application/pdf',
@@ -516,7 +516,7 @@ async function storeKnowledgeFile(file) {
   if (!ALLOWED_EXT.has(ext)) throw fail(400, 'Use a pdf, office file, image, text, or zip');
   const raw = Buffer.from(String(file.data), 'base64');
   if (!raw.length) throw fail(400, 'That file was empty');
-  if (raw.length > FILE_LIMIT) throw fail(400, 'Keep the file under 8 MB');
+  if (raw.length > FILE_LIMIT) throw fail(400, 'Keep the file under 100 MB');
   const stored = await putStored('knowledgebase', `${id('file')}.${ext}`, raw, mediaType(ext));
   const text = await extractText(raw, file.name);
   return {
