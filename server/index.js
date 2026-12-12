@@ -1644,11 +1644,11 @@ app.get('/api/tasks', requireAuth, wrap(async (req, res) => {
     const candidates = await findMany('tasks', filter);
     let rows = candidates.filter((task) => matchesWeek(task, weekStart, weekEnd, isCurrent));
     if (isCurrent) {
-      // Every later To do card stays on this week's To do column. Inclusion does not
-      // depend on other cards, so moving one task cannot hide someone else's.
+      // Later To do and In progress cards stay on this week in those columns.
+      // Inclusion does not depend on other cards, so moving one cannot hide another.
       const seen = new Set(rows.map((row) => row.id));
       const extra = candidates
-        .filter((task) => !seen.has(task.id) && task.status === 'upcoming' && task.due_date > weekEnd)
+        .filter((task) => !seen.has(task.id) && (task.status === 'upcoming' || task.status === 'in_progress') && task.due_date > weekEnd)
         .map((task) => ({ ...task, from_next: 1 }));
       rows = rows.concat(extra);
     }
