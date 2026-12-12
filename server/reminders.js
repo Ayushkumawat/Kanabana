@@ -17,7 +17,8 @@ function officeClock(date = new Date()) {
   return { weekday: parts.weekday, hour, minute: Number(parts.minute) };
 }
 
-// Deadline emails copy the team lead. They go out once, on Monday morning.
+// Deadline emails copy the team lead. They go out once, on Monday morning,
+// and only for tasks still in To do or In progress. Review and Done are skipped.
 export function isMondayMorning(date = new Date()) {
   const clock = officeClock(date);
   return clock.weekday === 'Mon' && clock.hour >= 8 && clock.hour < 12;
@@ -42,7 +43,10 @@ export async function scanOverdue() {
   if (!isMondayMorning()) return;
   const today = todayISO();
   const oldest = isoDate(addDays(parseISODate(today), -7));
-  const open = await findMany('tasks', { status: { $ne: 'done' }, due_date: { $gte: oldest, $lt: today } });
+  const open = await findMany('tasks', {
+    status: { $in: ['upcoming', 'in_progress'] },
+    due_date: { $gte: oldest, $lt: today },
+  });
   const due = open.filter((task) => task.due_date && task.overdue_notified_for !== task.due_date);
   if (!due.length) return;
   const users = await usersByIds(due.flatMap((task) => [task.assignee_id, task.creator_id]));

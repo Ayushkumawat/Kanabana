@@ -19,7 +19,7 @@ import {
   withTx,
 } from './db.js';
 import { audienceUsers, mustAck } from './announcements.js';
-import { sendDependencyEmail } from './mail.js';
+import { mailEnabled, sendDependencyEmail } from './mail.js';
 import { createGoogleMeet, deleteGoogleEvent, googleReady } from './google.js';
 import { isTime, sendInvites } from './meetings.js';
 import { rememberLegacyItem } from './assistant.js';
@@ -1146,7 +1146,9 @@ export function registerSections(app, ctx) {
     meeting.google_event_id = meet.eventId;
     await insertOne('meetings', meeting);
     let warning = '';
-    if (!meet.invited) {
+    if (!meet.invited && !mailEnabled()) {
+      warning = 'Email is turned off, so calendar invitations were not sent.';
+    } else if (!meet.invited) {
       const result = await sendInvites(meeting, people);
       if (!result.sent) {
         await deleteOne('meetings', { _id: meeting.id });

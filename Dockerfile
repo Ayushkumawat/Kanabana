@@ -9,6 +9,9 @@ RUN npm run build --prefix client
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends tesseract-ocr poppler-utils \
+  && rm -rf /var/lib/apt/lists/*
 COPY server/package.json server/package-lock.json ./server/
 RUN npm ci --omit=dev --omit=optional --prefix server
 COPY server ./server

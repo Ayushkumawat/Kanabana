@@ -39,6 +39,12 @@ function kindLabel(kind) {
   return KIND_LABEL[kind] || 'Note';
 }
 
+function isSaveCue(text) {
+  const line = String(text || '').trim();
+  return /\b(add|save|keep|store)\b[\s\S]{0,60}\b(knowledge\s*base|knowledgebase|the team)\b/i.test(line)
+    || /^add (this|it|that) to (the )?knowledge/i.test(line);
+}
+
 function isImageName(name) {
   return /\.(png|jpe?g|gif|webp)$/i.test(name || '');
 }
@@ -446,7 +452,19 @@ export default function Knowledge() {
                   {message.role === 'assistant' && message.id === lastAssistant?.id && message.followUps?.length ? (
                     <div className="ask-prompts">
                       {message.followUps.map((follow) => (
-                        <button key={follow} type="button" disabled={busy} onClick={() => send({ text: follow, files: [] })}>{follow}</button>
+                        <button
+                          key={follow}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            if (isSaveCue(follow) && message.proposal?.status === 'pending') {
+                              decide(message.proposal.id, 'save');
+                              return;
+                            }
+                            if (isSaveCue(follow)) return;
+                            send({ text: follow, files: [] });
+                          }}
+                        >{follow}</button>
                       ))}
                     </div>
                   ) : null}

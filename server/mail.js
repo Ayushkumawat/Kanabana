@@ -26,6 +26,13 @@ export function mailFrom() {
   return String(process.env.SMTP_FROM || process.env.SMTP_USER || '').trim();
 }
 
+// Off until MAIL_ENABLED=1. Assignment, deadline, dependency, and meeting mail all stop here.
+export function mailEnabled() {
+  loadEnv();
+  const flag = String(process.env.MAIL_ENABLED ?? '0').trim().toLowerCase();
+  return flag === '1' || flag === 'true' || flag === 'yes' || flag === 'on';
+}
+
 export async function copyAddresses(person) {
   if (!person?.id) return [];
   const [managers, links, departments] = await Promise.all([
@@ -51,6 +58,7 @@ export async function copyAddresses(person) {
 }
 
 export async function sendMail({ to, cc, copyFor, subject, text, html, ics }) {
+  if (!mailEnabled()) return false;
   const tx = transport();
   if (!tx) {
     console.error('SMTP is not configured, so the email was not sent.');
@@ -87,6 +95,10 @@ export async function sendMail({ to, cc, copyFor, subject, text, html, ics }) {
 }
 
 export async function checkMail() {
+  if (!mailEnabled()) {
+    console.log('Mail is turned off. Set MAIL_ENABLED=1 to send email again.');
+    return;
+  }
   const tx = transport();
   if (!tx) {
     console.error('Set SMTP_USER and SMTP_PASS to send assignment and meeting emails.');
